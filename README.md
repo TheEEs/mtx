@@ -8,7 +8,7 @@
     <img src="https://img.shields.io/badge/Version-v0.2.1--alpha-blue" alt="Version" />
   </a>
   <a href="https://www.ruby-lang.org">
-    <img src="https://img.shields.io/badge/Ruby-3.4.10-CC342D?logo=ruby&logoColor=white" alt="Ruby Version" />
+    <img src="https://img.shields.io/badge/Ruby-3.4.13-CC342D?logo=ruby&logoColor=white" alt="Ruby Version" />
   </a>
   <a href="https://rubyonrails.org">
     <img src="https://img.shields.io/badge/Rails-8.1.3-CC0000?logo=rubyonrails&logoColor=white" alt="Rails Version" />
@@ -102,7 +102,7 @@ Dự án được xây dựng với tinh thần học hỏi, thử nghiệm côn
 
 - [Git](https://git-scm.com/)
 - [Docker](https://docs.docker.com/engine/install/) & [Docker Compose v2](https://docs.docker.com/compose/)
-- *(Tùy chọn khi phát triển trực tiếp trên máy)*: Ruby 3.4.10, SQLite 3.x
+- *(Tùy chọn khi phát triển trực tiếp trên máy)*: Ruby 3.4.13, SQLite 3.x
 
 ---
 
@@ -264,7 +264,7 @@ Built with a learning-oriented mindset, MTX is ideal for experiments, internal b
 
 - [Git](https://git-scm.com/)
 - [Docker](https://docs.docker.com/engine/install/) & [Docker Compose v2](https://docs.docker.com/compose/)
-- *(Optional for local Rails development)*: Ruby 3.4.10, SQLite 3.x
+- *(Optional for local Rails development)*: Ruby 3.4.13, SQLite 3.x
 
 ---
 
