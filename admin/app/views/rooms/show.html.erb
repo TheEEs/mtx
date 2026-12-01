@@ -1,6 +1,6 @@
 <% content_for(:title, @room.name) %>
 
-<div <%= %(data-video-token-value="#{h(@room.jwt)}" data-video-url-value="#{h(@whepURL)}" data-video-room-id-value="#{h(@room.hashid)}" data-video-live-text-value="#{t('room_show.status_live')}" data-video-idle-text-value="#{t('room_show.status_idle')}" data-controller="video#{' screen-share' if policy(@room).toggle_stream?}" #{%(data-screen-share-token-value="#{h(@room.jwt)}" data-screen-share-url-value="#{h(@whepURL)}" data-screen-share-room-id-value="#{h(@room.hashid)}" data-screen-share-connected-text-value="#{t('screen_share.connected')}" data-screen-share-connecting-text-value="#{t('screen_share.connecting')}") if policy(@room).toggle_stream?}).html_safe if @room.available? %>
+<div <%= %(#{%[data-video-token-value="#{h(@room.jwt)}"] if policy(@room).owner?} data-video-url-value="#{h(@whepURL)}" data-video-room-id-value="#{h(@room.hashid)}" data-video-live-text-value="#{t('room_show.status_live')}" data-video-idle-text-value="#{t('room_show.status_idle')}" data-controller="video#{' screen-share' if policy(@room).toggle_stream?}" #{%(data-screen-share-token-value="#{h(@room.jwt)}" data-screen-share-url-value="#{h(@whepURL)}" data-screen-share-room-id-value="#{h(@room.hashid)}" data-screen-share-connected-text-value="#{t('screen_share.connected')}" data-screen-share-connecting-text-value="#{t('screen_share.connecting')}") if policy(@room).toggle_stream?}).html_safe if @room.available? %>
      class="space-y-6 max-w-4xl mx-auto"
 >
   <% if notice.present? %>

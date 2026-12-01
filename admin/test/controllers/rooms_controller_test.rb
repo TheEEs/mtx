@@ -157,6 +157,22 @@ class RoomsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#screen_share_btn", count: 0
   end
 
+  test "anonymous user or non-owner cannot find room JWT in server HTML response" do
+    @other_room.update!(valid_from: 1.hour.ago, valid_to: 2.hours.from_now)
+    jwt = @other_room.jwt
+
+    # Non-owner signed-in user
+    get room_url(@other_room)
+    assert_response :success
+    assert_not_includes response.body, jwt
+
+    # Anonymous visitor
+    sign_out
+    get room_url(@other_room)
+    assert_response :success
+    assert_not_includes response.body, jwt
+  end
+
   test "should show unavailable notice and no video player when room is expired" do
     @room.update!(valid_from: 2.days.ago, valid_to: 1.day.ago)
     get room_url(@room)
