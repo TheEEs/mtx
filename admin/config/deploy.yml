@@ -31,6 +31,7 @@ env:
   secret:
     - RAILS_MASTER_KEY
     - RESEND_API_KEY
+    - MEDIAMTX_WEBHOOK_SECRET
   clear:
     # Run the Solid Queue Supervisor inside Puma process
     SOLID_QUEUE_IN_PUMA: true
@@ -69,6 +70,8 @@ accessories:
     files:
       - ../mediamtx/mediamtx.yml:/mediamtx.yml
     env:
+      secret:
+        - MEDIAMTX_WEBHOOK_SECRET
       clear:
         MTX_WEBRTCADDITIONALHOSTS: <%= ENV.fetch("SERVER_IP", "mtx.trandat.icu") %>
         MTX_AUTHHTTPADDRESS: <%= 
@@ -76,6 +79,13 @@ accessories:
               "http://kamal-proxy/rooms/auth"
             else
               "http://app:3000/rooms/auth"
+            end
+            %>
+        MTX_PATHDEFAULTS_RUNONNOTREADY: <%=
+            if host = ENV.fetch("GITHUB_SHA", nil)
+              'curl -X DELETE http://kamal-proxy/rooms/$MTX_PATH/unavailable -d "{\"stream_id\":\"$MTX_SOURCE_ID\"}" -H "Content-Type:application/json" -H "X-Webhook-Secret:$MEDIAMTX_WEBHOOK_SECRET"'
+            else
+              'curl -X DELETE http://app:3000/rooms/$MTX_PATH/unavailable -d "{\"stream_id\":\"$MTX_SOURCE_ID\"}" -H "Content-Type:application/json" -H "X-Webhook-Secret:$MEDIAMTX_WEBHOOK_SECRET"'
             end
             %>
   caddy:

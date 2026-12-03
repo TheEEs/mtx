@@ -254,4 +254,95 @@ class RoomsControllerTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
     assert_equal "Error", response.body
   end
+
+  test "should clear room stream_id when mediamtx calls unavailable with valid secret" do
+    sign_out
+    @room.update!(stream_id: "stream-session-123")
+    with_webhook_secret("test-webhook-secret") do
+      delete unavailable_room_url(@room),
+        params: { stream_id: "stream-session-123" }.to_json,
+        headers: {
+          "Host" => "kamal-proxy",
+          "Content-Type" => "application/json",
+          "X-Webhook-Secret" => "test-webhook-secret"
+        }
+
+      assert_response :success
+      assert_equal "OK", response.body
+      assert_nil @room.reload.stream_id
+    end
+  end
+
+  test "should reject unavailable request when webhook secret is missing or invalid" do
+    sign_out
+    @room.update!(stream_id: "stream-session-123")
+    with_webhook_secret("test-webhook-secret") do
+      delete unavailable_room_url(@room),
+        params: { stream_id: "stream-session-123" }.to_json,
+        headers: {
+          "Host" => "kamal-proxy",
+          "Content-Type" => "application/json",
+          "X-Webhook-Secret" => "wrong-secret"
+        }
+
+      assert_response :unauthorized
+      assert_equal "Error", response.body
+      assert_equal "stream-session-123", @room.reload.stream_id
+    end
+  end
+
+  test "should not clear stream_id when stream_id is missing or does not match" do
+    sign_out
+    @room.update!(stream_id: "stream-session-123")
+    with_webhook_secret("test-webhook-secret") do
+      delete unavailable_room_url(@room),
+        params: { stream_id: "wrong-stream-id" }.to_json,
+        headers: {
+          "Host" => "app:3000",
+          "Content-Type" => "application/json",
+          "X-Webhook-Secret" => "test-webhook-secret"
+        }
+
+      assert_response :unprocessable_entity
+      assert_equal "Error", response.body
+      assert_equal "stream-session-123", @room.reload.stream_id
+
+      delete unavailable_room_url(@room),
+        headers: {
+          "Host" => "app:3000",
+          "Content-Type" => "application/json",
+          "X-Webhook-Secret" => "test-webhook-secret"
+        }
+
+      assert_response :unprocessable_entity
+      assert_equal "Error", response.body
+      assert_equal "stream-session-123", @room.reload.stream_id
+    end
+  end
+
+  test "should return not found when unavailable is called for non-existent room" do
+    sign_out
+    with_webhook_secret("test-webhook-secret") do
+      delete unavailable_room_url(id: "nonexistent"),
+        params: { stream_id: "stream-session-123" }.to_json,
+        headers: {
+          "Host" => "kamal-proxy",
+          "Content-Type" => "application/json",
+          "X-Webhook-Secret" => "test-webhook-secret"
+        }
+
+      assert_response :not_found
+      assert_equal "Error", response.body
+    end
+  end
+
+  private
+
+  def with_webhook_secret(secret)
+    previous = ENV["MEDIAMTX_WEBHOOK_SECRET"]
+    ENV["MEDIAMTX_WEBHOOK_SECRET"] = secret
+    yield
+  ensure
+    ENV["MEDIAMTX_WEBHOOK_SECRET"] = previous
+  end
 end

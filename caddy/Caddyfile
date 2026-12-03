@@ -11,6 +11,9 @@
 }
 
 {$SERVER_DOMAIN:http://mtx.localhost} {
+	@internal_hooks path /rooms/auth /rooms/*/unavailable
+	respond @internal_hooks 403
+
 	@whiep path */whip */whip/* */whep */whep/*
 	reverse_proxy @whiep {$MEDIAMTX_HOST:mediamtx}:8889
 	reverse_proxy {$APP_HOST:app:3000}

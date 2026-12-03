@@ -1,6 +1,7 @@
 class RoomsController < ApplicationController
-  allow_unauthenticated_access only: [ :auth, :show ]
-  skip_before_action :verify_authenticity_token, only: [ :auth ]
+  allow_unauthenticated_access only: [ :auth, :show, :unavailable ]
+  skip_before_action :verify_authenticity_token, only: [ :auth, :unavailable ]
+  before_action :verify_mediamtx_webhook!, only: [ :unavailable ]
   before_action :set_room, only: %i[ show edit update destroy toggle_stream unlock ]
   around_action :set_timezone, only: %i[ auth update create edit ]
 
@@ -48,13 +49,14 @@ class RoomsController < ApplicationController
 
   def auth
     room_id = params[:path]
+    stream_id = params[:id]
     room = Room.find(room_id)
     token = params[:token]
     payload, header = JWT.decode token, Rails.application.credentials.secret_key_base, true, { algorithm: "HS512" }
-    if token != room.jwt || room.blocked
+    if room.stream_id.present? || token != room.jwt || room.blocked
       raise "unauthorized"
     end
-    if room.update(stream_id: params[:id])
+    if room.update(stream_id:)
       render plain: "OK", layout: false, status: :ok
     else
       raise "unauthorized"
@@ -124,7 +126,33 @@ class RoomsController < ApplicationController
     end
   end
 
+  # DELETE /rooms/:id/unavailable
+  def unavailable
+    room = Room.find(params.expect(:id))
+    unless params[:stream_id].present? && room.stream_id == params[:stream_id]
+      render plain: "Error", layout: false, status: :unprocessable_entity
+      return
+    end
+
+    if room.update(stream_id: nil)
+      render plain: "OK", layout: false, status: :ok
+    else
+      render plain: "Error", layout: false, status: :unprocessable_entity
+    end
+  rescue ActiveRecord::RecordNotFound
+    render plain: "Error", layout: false, status: :not_found
+  end
+
   private
+    def verify_mediamtx_webhook!
+      expected = ENV["MEDIAMTX_WEBHOOK_SECRET"].to_s
+      provided = request.headers["X-Webhook-Secret"].to_s
+
+      unless expected.present? && ActiveSupport::SecurityUtils.secure_compare(provided, expected)
+        render plain: "Error", layout: false, status: :unauthorized
+      end
+    end
+
     # Use callbacks to share common setup or constraints between actions.
     def set_room
       @room = Room.find(params.expect(:id))

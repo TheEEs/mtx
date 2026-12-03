@@ -14,6 +14,7 @@ Rails.application.routes.draw do
   end
   post "rooms/auth", to: "rooms#auth"
   delete "rooms/:id/stream", to: "rooms#toggle_stream", as: :toggle_stream
+  delete "rooms/:id/unavailable", to: "rooms#unavailable", as: :unavailable_room
   post "locale/:locale", to: "locales#update", as: :set_locale
   mount LetterOpenerWeb::Engine, at: "/letter_opener" if Rails.env.development? || Rails.env.test?
 

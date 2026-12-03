@@ -16,6 +16,8 @@ services:
       - 8.8.4.4
     environment:
       - MTX_WEBRTCADDITIONALHOSTS=localhost
+      - MEDIAMTX_WEBHOOK_SECRET=${MEDIAMTX_WEBHOOK_SECRET:-dev-mediamtx-webhook-secret}
+      #- MTX_PATHDEFAULTS_RUNONNOTREADY=touch /home/$$MTX_PATH.logs
 
   caddy:
     build: 
@@ -40,6 +42,7 @@ services:
     restart: unless-stopped
     environment:
       - MTX_LOCAL_HOST=mtx.localhost
+      - MEDIAMTX_WEBHOOK_SECRET=${MEDIAMTX_WEBHOOK_SECRET:-dev-mediamtx-webhook-secret}
 
 volumes:
   caddy_data:
