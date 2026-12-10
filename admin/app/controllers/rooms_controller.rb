@@ -108,6 +108,7 @@ class RoomsController < ApplicationController
   def toggle_stream
     respond_to do |format|
       @room.blocked = !@room.blocked
+      @room.stream_id = nil if @room.blocked
       if @room.save!
         format.html { render plain: "OK", layout: false, status: :ok }
         format.json { head :no_content }
