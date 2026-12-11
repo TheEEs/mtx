@@ -108,13 +108,14 @@ class RoomsController < ApplicationController
   def toggle_stream
     respond_to do |format|
       @room.blocked = !@room.blocked
+      stream_id = @room.stream_id
       @room.stream_id = nil if @room.blocked
       if @room.save!
         format.html { render plain: "OK", layout: false, status: :ok }
         format.json { head :no_content }
         format.turbo_stream
         res = HTTParty.post(
-          "http://#{ENV.fetch('MEDIAMTX_HOST', 'mediamtx')}:7498/v3/webrtcsessions/kick/#{@room.stream_id}"
+          "http://#{ENV.fetch('MEDIAMTX_HOST', 'mediamtx')}:7498/v3/webrtcsessions/kick/#{stream_id}"
         )
         raise "Cannot kickout stream" unless res.code == 200
       else
@@ -130,7 +131,7 @@ class RoomsController < ApplicationController
   # DELETE /rooms/:id/unavailable
   def unavailable
     room = Room.find(params.expect(:id))
-    unless params[:stream_id].present? && room.stream_id == params[:stream_id]
+    unless (params[:stream_id].present? && room.stream_id == params[:stream_id]) || room.stream_id.blank?
       render plain: "Error", layout: false, status: :unprocessable_entity
       return
     end
