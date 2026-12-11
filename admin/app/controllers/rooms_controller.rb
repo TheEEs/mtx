@@ -131,7 +131,7 @@ class RoomsController < ApplicationController
   # DELETE /rooms/:id/unavailable
   def unavailable
     room = Room.find(params.expect(:id))
-    unless (params[:stream_id].present? && room.stream_id == params[:stream_id]) #|| room.stream_id.blank?
+    unless params[:stream_id].present? && room.stream_id == params[:stream_id] # || room.stream_id.blank?
       render plain: "Error", layout: false, status: :unprocessable_entity
       return
     end
