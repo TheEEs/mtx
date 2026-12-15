@@ -365,6 +365,15 @@ vi:
     removed: "Đã xóa phòng khỏi danh sách yêu thích"
     login_required: "Vui lòng đăng nhập để thêm vào yêu thích"
 
+  room_viewers:
+    title: "Người đang xem"
+    total_label: "Tổng số người xem"
+    anonymous: "Ẩn danh"
+    registered_badge: "Thành viên"
+    anonymous_badge: "Khách"
+    empty: "Hiện chưa có người xem nào"
+    viewers_tooltip: "Xem danh sách người đang xem"
+
   rooms:
     private_room: "Phòng riêng tư"
     private_badge: "Riêng tư"

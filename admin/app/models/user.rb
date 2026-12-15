@@ -7,6 +7,7 @@ class User < ApplicationRecord
   has_many :rooms, dependent: :destroy
   has_many :favorites, dependent: :destroy
   has_many :favorite_rooms, through: :favorites, source: :room
+  has_many :room_viewers, dependent: :destroy
 
   def favorited?(room)
     favorites.exists?(room_id: room.id)

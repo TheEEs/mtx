@@ -336,6 +336,27 @@ class RoomsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "should display realtime viewers count button and localized viewer list modal on show" do
+    @room.room_viewers.create!(user: @other_user, viewer_token: "viewer-user-2")
+    @room.room_viewers.create!(user: nil, viewer_token: "viewer-anon-1")
+
+    get room_url(@room)
+    assert_response :success
+    assert_select "[data-controller='room-presence']"
+    assert_select "#viewers_count_btn_#{@room.hashid}"
+    assert_select "#room_#{@room.hashid}_viewers_count", text: "2"
+    assert_select "#viewers_modal_#{@room.hashid}" do
+      assert_select "#room_#{@room.hashid}_viewers_list", text: /#{Regexp.escape(@other_user.email_address)}/
+      assert_select "#room_#{@room.hashid}_viewers_list", text: /#{Regexp.escape(I18n.t("room_viewers.anonymous"))}/
+    end
+
+    # Switch locale to English and verify Anonymous label
+    post set_locale_url(:en)
+    get room_url(@room)
+    assert_response :success
+    assert_select "#room_#{@room.hashid}_viewers_list", text: /Anonymous/
+  end
+
   private
 
   def with_webhook_secret(secret)

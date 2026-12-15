@@ -1,4 +1,5 @@
 <% content_for :title, t("activerecord.models.room") %>
+<%= turbo_stream_from "rooms_list_viewers_#{I18n.locale}" %>
 
 <div class="space-y-6">
   <% if notice.present? %>
