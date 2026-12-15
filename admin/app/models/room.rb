@@ -34,7 +34,7 @@ class Room < ApplicationRecord
 
     def active_viewers
         viewers = room_viewers.active.includes(:user).order(:created_at)
-        registered_users = viewers.filter_map(&:user).uniq(&:id)
+        registered_users = viewers.filter_map(&:user)#.uniq(&:id)
         anonymous_viewers = viewers.select { |v| v.user_id.nil? }
         {
           registered_users: registered_users,
