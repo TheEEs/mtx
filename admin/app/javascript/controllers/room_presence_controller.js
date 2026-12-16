@@ -9,12 +9,20 @@ export default class extends Controller {
   static targets = ["modal"]
 
   async connect() {
-    this.subscription = await cable.subscribeTo(
+    if (document.documentElement.hasAttribute("data-turbo-preview")) return
+    this.disconnected = false
+    const subscription = await cable.subscribeTo(
       { channel: "RoomPresenceChannel", room_id: this.roomIdValue }
     )
+    if (this.disconnected) {
+      subscription.unsubscribe()
+      return
+    }
+    this.subscription = subscription
   }
 
   disconnect() {
+    this.disconnected = true
     if (this.subscription) {
       this.subscription.unsubscribe()
       this.subscription = null

@@ -1,3 +1,6 @@
+<% content_for :head do %>
+  <meta name="turbo-cache-control" content="no-cache">
+<% end %>
 <% content_for(:title, @room.name) %>
 <%= turbo_stream_from "room_#{@room.hashid}_viewers_#{I18n.locale}" %>
 
