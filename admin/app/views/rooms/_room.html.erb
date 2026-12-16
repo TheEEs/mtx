@@ -2,6 +2,7 @@
   <td class="py-3.5 px-4 sm:px-6">
     <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
       <%= link_to room.name, room, class: "font-medium text-base-content hover:underline break-words" %>
+      <%= render "rooms/list_viewers_count", room: room %>
       <% if authenticated? && current_user.favorited?(room) %>
         <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-500/10 text-amber-500" title="<%= t('favorites.favorited') %>">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-2.5 w-2.5 fill-current text-amber-500" viewBox="0 0 24 24">

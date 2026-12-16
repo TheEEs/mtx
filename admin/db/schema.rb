@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_19_171000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_175500) do
   create_table "favorites", force: :cascade do |t|
     t.integer "user_id", null: false
     t.integer "room_id", null: false
@@ -19,6 +19,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_19_171000) do
     t.index ["room_id"], name: "index_favorites_on_room_id"
     t.index ["user_id", "room_id"], name: "index_favorites_on_user_id_and_room_id", unique: true
     t.index ["user_id"], name: "index_favorites_on_user_id"
+  end
+
+  create_table "room_viewers", force: :cascade do |t|
+    t.integer "room_id", null: false
+    t.integer "user_id"
+    t.string "viewer_token", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["room_id", "viewer_token"], name: "index_room_viewers_on_room_id_and_viewer_token", unique: true
+    t.index ["room_id"], name: "index_room_viewers_on_room_id"
+    t.index ["updated_at"], name: "index_room_viewers_on_updated_at"
+    t.index ["user_id"], name: "index_room_viewers_on_user_id"
   end
 
   create_table "rooms", force: :cascade do |t|
@@ -61,6 +73,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_19_171000) do
 
   add_foreign_key "favorites", "rooms"
   add_foreign_key "favorites", "users"
+  add_foreign_key "room_viewers", "rooms"
+  add_foreign_key "room_viewers", "users"
   add_foreign_key "rooms", "users"
   add_foreign_key "sessions", "users"
 end

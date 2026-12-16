@@ -201,6 +201,15 @@ en:
     removed: "Room removed from your favorites"
     login_required: "Please sign in to add to favorites"
 
+  room_viewers:
+    title: "Current Viewers"
+    total_label: "Total viewers"
+    anonymous: "Anonymous"
+    registered_badge: "Member"
+    anonymous_badge: "Guest"
+    empty: "No viewers right now"
+    viewers_tooltip: "View current viewers list"
+
   rooms:
     private_room: "Private Room"
     private_badge: "Private"

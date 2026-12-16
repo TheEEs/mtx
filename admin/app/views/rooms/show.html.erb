@@ -1,5 +1,10 @@
+<% content_for :head do %>
+  <meta name="turbo-cache-control" content="no-cache">
+<% end %>
 <% content_for(:title, @room.name) %>
+<%= turbo_stream_from "room_#{@room.hashid}_viewers_#{I18n.locale}" %>
 
+<div data-controller="room-presence" data-room-presence-room-id-value="<%= @room.hashid %>">
 <div <%= %(#{%[data-video-token-value="#{h(@room.jwt)}"] if policy(@room).owner?} data-video-url-value="#{h(@whepURL)}" data-video-room-id-value="#{h(@room.hashid)}" data-video-live-text-value="#{t('room_show.status_live')}" data-video-idle-text-value="#{t('room_show.status_idle')}" data-controller="video#{' screen-share' if policy(@room).toggle_stream?}" #{%(data-screen-share-token-value="#{h(@room.jwt)}" data-screen-share-url-value="#{h(@whepURL)}" data-screen-share-room-id-value="#{h(@room.hashid)}" data-screen-share-connected-text-value="#{t('screen_share.connected')}" data-screen-share-connecting-text-value="#{t('screen_share.connecting')}") if policy(@room).toggle_stream?}).html_safe if @room.available? %>
      class="space-y-6 max-w-4xl mx-auto"
 >
@@ -146,7 +151,22 @@
       </div>
 
       <!-- Action Buttons -->
+      <% viewers = @room.active_viewers %>
       <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-start sm:justify-end">
+        <!-- Viewers Count Button -->
+        <button type="button"
+                data-action="click->room-presence#openModal"
+                class="btn btn-sm btn-ghost border border-base-content/20 rounded-md gap-1.5 text-xs font-medium cursor-pointer"
+                id="viewers_count_btn_<%= @room.hashid %>"
+                title="<%= t("room_viewers.viewers_tooltip") %>"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-base-content/70" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+          </svg>
+          <%= render "rooms/viewers_count", room: @room, viewers: viewers %>
+        </button>
+
         <!-- Favorite / Pin Button -->
         <%= render "rooms/favorite_button", room: @room %>
 
@@ -397,4 +417,31 @@
       </form>
     </dialog>
   <% end %>
+</div>
+
+<!-- Viewers List Modal -->
+<dialog data-room-presence-target="modal" id="viewers_modal_<%= @room.hashid %>" class="modal">
+  <div class="modal-box max-w-sm bg-base-100 border border-base-200 space-y-4">
+    <div class="flex items-center justify-between">
+      <h3 class="text-base font-bold text-base-content flex items-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span><%= t("room_viewers.title") %></span>
+      </h3>
+      <button type="button" class="btn btn-xs btn-circle btn-ghost cursor-pointer" data-action="click->room-presence#closeModal" aria-label="<%= t('actions.close') %>">✕</button>
+    </div>
+
+    <%= render "rooms/viewers_list", room: @room, viewers: viewers %>
+
+    <div class="modal-action mt-2">
+      <button type="button" class="btn btn-sm btn-ghost cursor-pointer" data-action="click->room-presence#closeModal">
+        <%= t("actions.close") %>
+      </button>
+    </div>
+  </div>
+  <form method="dialog" class="modal-backdrop">
+    <button type="button" data-action="click->room-presence#closeModal">close</button>
+  </form>
+</dialog>
 </div>

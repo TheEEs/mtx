@@ -1,0 +1,5 @@
+<% viewers = local_assigns.fetch(:viewers) { room.active_viewers } %>
+<span id="room_<%= room.hashid %>_viewers_count" class="tabular-nums font-semibold">
+  <%= viewers[:total_count] %>
+</span>
+

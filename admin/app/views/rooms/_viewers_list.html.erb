@@ -1,0 +1,44 @@
+<% viewers = local_assigns.fetch(:viewers) { room.active_viewers } %>
+<div id="room_<%= room.hashid %>_viewers_list" class="space-y-3">
+  <div class="flex items-center justify-between text-xs text-base-content/60 pb-2 border-b border-base-200/80">
+    <span><%= t("room_viewers.total_label") %></span>
+    <span class="font-semibold text-base-content tabular-nums"><%= viewers[:total_count] %></span>
+  </div>
+
+  <% if viewers[:total_count].zero? %>
+    <p class="py-6 text-center text-xs text-base-content/50">
+      <%= t("room_viewers.empty") %>
+    </p>
+  <% else %>
+    <ul class="divide-y divide-base-200/60 max-h-64 overflow-y-auto">
+      <% viewers[:registered_users].each do |viewer_user| %>
+        <li class="py-2.5 flex items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+            <span class="font-medium text-base-content truncate" title="<%= viewer_user.email_address %>">
+              <%= viewer_user.email_address %>
+            </span>
+          </div>
+          <span class="badge badge-xs bg-primary/10 text-primary border-0 shrink-0">
+            <%= t("room_viewers.registered_badge") %>
+          </span>
+        </li>
+      <% end %>
+
+      <% viewers[:anonymous_count].times do %>
+        <li class="py-2.5 flex items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2 h-2 rounded-full bg-base-content/40 shrink-0"></span>
+            <span class="text-base-content/80 italic">
+              <%= t("room_viewers.anonymous") %>
+            </span>
+          </div>
+          <span class="badge badge-xs bg-base-200 text-base-content/60 border-0 shrink-0">
+            <%= t("room_viewers.anonymous_badge") %>
+          </span>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</div>
+
