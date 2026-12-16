@@ -1,4 +1,4 @@
-<% viewers = room.active_viewers %>
+<% viewers = local_assigns.fetch(:viewers) { room.active_viewers } %>
 <div id="room_<%= room.hashid %>_viewers_list" class="space-y-3">
   <div class="flex items-center justify-between text-xs text-base-content/60 pb-2 border-b border-base-200/80">
     <span><%= t("room_viewers.total_label") %></span>

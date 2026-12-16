@@ -33,13 +33,24 @@ class Room < ApplicationRecord
     end
 
     def active_viewers
-        viewers = room_viewers.active.includes(:user).order(:created_at)
-        registered_users = viewers.filter_map(&:user).uniq(&:id)
-        anonymous_viewers = viewers.select { |v| v.user_id.nil? }
+        viewers = room_viewers.active.eager_load(:user).order(:created_at).to_a
+        registered_users = []
+        seen_user_ids = {}
+        anonymous_count = 0
+
+        viewers.each do |viewer|
+          if viewer.user_id.nil?
+            anonymous_count += 1
+          elsif !seen_user_ids[viewer.user_id]
+            seen_user_ids[viewer.user_id] = true
+            registered_users << viewer.user if viewer.user
+          end
+        end
+
         {
           registered_users: registered_users,
-          anonymous_count: anonymous_viewers.size,
-          total_count: registered_users.size + anonymous_viewers.size
+          anonymous_count: anonymous_count,
+          total_count: registered_users.size + anonymous_count
         }
     end
 
@@ -48,25 +59,26 @@ class Room < ApplicationRecord
     end
 
     def broadcast_viewers_update
+        viewers = active_viewers
         I18n.available_locales.each do |locale|
             I18n.with_locale(locale) do
                 Turbo::StreamsChannel.broadcast_replace_to(
                     "room_#{hashid}_viewers_#{locale}",
                     target: "room_#{hashid}_viewers_count",
                     partial: "rooms/viewers_count",
-                    locals: { room: self }
+                    locals: { room: self, viewers: viewers }
                 )
                 Turbo::StreamsChannel.broadcast_replace_to(
                     "room_#{hashid}_viewers_#{locale}",
                     target: "room_#{hashid}_viewers_list",
                     partial: "rooms/viewers_list",
-                    locals: { room: self }
+                    locals: { room: self, viewers: viewers }
                 )
                 Turbo::StreamsChannel.broadcast_replace_to(
                     "rooms_list_viewers_#{locale}",
                     target: "room_list_viewers_#{hashid}",
                     partial: "rooms/list_viewers_count",
-                    locals: { room: self }
+                    locals: { room: self, viewers: viewers }
                 )
             end
         end

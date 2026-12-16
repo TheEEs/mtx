@@ -151,6 +151,7 @@
       </div>
 
       <!-- Action Buttons -->
+      <% viewers = @room.active_viewers %>
       <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-start sm:justify-end">
         <!-- Viewers Count Button -->
         <button type="button"
@@ -163,7 +164,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
           </svg>
-          <%= render "rooms/viewers_count", room: @room %>
+          <%= render "rooms/viewers_count", room: @room, viewers: viewers %>
         </button>
 
         <!-- Favorite / Pin Button -->
@@ -431,7 +432,7 @@
       <button type="button" class="btn btn-xs btn-circle btn-ghost cursor-pointer" data-action="click->room-presence#closeModal" aria-label="<%= t('actions.close') %>">✕</button>
     </div>
 
-    <%= render "rooms/viewers_list", room: @room %>
+    <%= render "rooms/viewers_list", room: @room, viewers: viewers %>
 
     <div class="modal-action mt-2">
       <button type="button" class="btn btn-sm btn-ghost cursor-pointer" data-action="click->room-presence#closeModal">
