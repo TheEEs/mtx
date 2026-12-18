@@ -13,7 +13,6 @@ export default class extends Controller {
         idleText: { type: String, default: "Chưa phát" }
     }
     connect() {
-        console.log("Connecting to room:", this.roomIdValue);
         this.whipUrlTarget.innerText = new URL(`${this.roomIdValue}/whip`, this.urlValue) + window.location.search
         this.reader = new MediaMTXWebRTCReader({
             url: new URL(`${this.roomIdValue}/whep`, this.urlValue) + window.location.search,
