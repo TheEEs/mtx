@@ -255,21 +255,33 @@ class RoomsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Error", response.body
   end
 
-  test "should clear room stream_id when mediamtx calls unavailable with valid secret" do
+  test "should clear room stream_id and all room viewers when mediamtx calls unavailable with valid secret" do
     sign_out
     @room.update!(stream_id: "stream-session-123")
+    @room.room_viewers.create!(user: @user, viewer_token: "viewer-1")
+    @room.room_viewers.create!(user: nil, viewer_token: "viewer-2")
+
     with_webhook_secret("test-webhook-secret") do
-      delete unavailable_room_url(@room),
-        params: { stream_id: "stream-session-123" }.to_json,
-        headers: {
-          "Host" => "kamal-proxy",
-          "Content-Type" => "application/json",
-          "X-Webhook-Secret" => "test-webhook-secret"
-        }
+      assert_broadcasts("room_#{@room.hashid}_viewers_vi", 2) do
+        assert_broadcasts("room_#{@room.hashid}_viewers_en", 2) do
+          assert_broadcasts("rooms_list_viewers_vi", 1) do
+            assert_broadcasts("rooms_list_viewers_en", 1) do
+              delete unavailable_room_url(@room),
+                params: { stream_id: "stream-session-123" }.to_json,
+                headers: {
+                  "Host" => "kamal-proxy",
+                  "Content-Type" => "application/json",
+                  "X-Webhook-Secret" => "test-webhook-secret"
+                }
+            end
+          end
+        end
+      end
 
       assert_response :success
       assert_equal "OK", response.body
       assert_nil @room.reload.stream_id
+      assert_equal 0, @room.room_viewers.count
     end
   end
 

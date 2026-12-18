@@ -23,12 +23,14 @@ export default class extends Controller {
             onError: (err) => {
                 this.badgeTarget.classList.replace("badge-success", "badge-neutral");
                 this.badgeTextTarget.innerText = this.idleTextValue;
+                this.dispatch("stream-stopped");
                 console.error(err);
             },
             onTrack: (evt) => {
                 this.badgeTarget.classList.replace("badge-neutral", "badge-success");
                 this.badgeTextTarget.innerText = this.liveTextValue;
                 document.getElementById("playing_video").srcObject = evt.streams[0];
+                this.dispatch("stream-started");
             },
             onDataChannel: (evt) => {
                 evt.channel.binaryType = "arraybuffer";

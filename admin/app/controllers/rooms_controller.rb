@@ -137,6 +137,8 @@ class RoomsController < ApplicationController
     end
 
     if room.update(stream_id: nil)
+      room.room_viewers.delete_all
+      room.broadcast_viewers_update
       render plain: "OK", layout: false, status: :ok
     else
       render plain: "Error", layout: false, status: :unprocessable_entity

@@ -4,7 +4,9 @@
 <% content_for(:title, @room.name) %>
 <%= turbo_stream_from "room_#{@room.hashid}_viewers_#{I18n.locale}" %>
 
-<div data-controller="room-presence" data-room-presence-room-id-value="<%= @room.hashid %>">
+<div data-controller="room-presence"
+     data-room-presence-room-id-value="<%= @room.hashid %>"
+     data-action="video:stream-started->room-presence#subscribe video:stream-stopped->room-presence#unsubscribe">
 <div <%= %(#{%[data-video-token-value="#{h(@room.jwt)}"] if policy(@room).owner?} data-video-url-value="#{h(@whepURL)}" data-video-room-id-value="#{h(@room.hashid)}" data-video-live-text-value="#{t('room_show.status_live')}" data-video-idle-text-value="#{t('room_show.status_idle')}" data-controller="video#{' screen-share' if policy(@room).toggle_stream?}" #{%(data-screen-share-token-value="#{h(@room.jwt)}" data-screen-share-url-value="#{h(@whepURL)}" data-screen-share-room-id-value="#{h(@room.hashid)}" data-screen-share-connected-text-value="#{t('screen_share.connected')}" data-screen-share-connecting-text-value="#{t('screen_share.connecting')}") if policy(@room).toggle_stream?}).html_safe if @room.available? %>
      class="space-y-6 max-w-4xl mx-auto"
 >
