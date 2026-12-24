@@ -62,7 +62,7 @@ accessories:
     host: <%= ENV.fetch("SERVER_IP", "127.0.0.1") %>
     options:
       publish:
-        - "8189:8189/udp"
+        - "0.0.0.0:8189:8189/udp"
         #- "8890:8890/udp"
         #- "8554:8554"
         #- "1935:1935"
@@ -93,9 +93,9 @@ accessories:
     host: <%= ENV.fetch("SERVER_IP", "127.0.0.1") %>
     options:
       publish:
-        - "80:80"
-        - "443:443"
-        - "443:443/udp"
+        - "0.0.0.0:80:80"
+        - "0.0.0.0:443:443"
+        - "0.0.0.0:443:443/udp"
     files:
       - ../caddy/Caddyfile:/etc/caddy/Caddyfile
     directories:
