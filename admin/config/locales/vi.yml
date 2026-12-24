@@ -59,8 +59,8 @@ vi:
         blocked: "Trạng thái khóa"
         user: "Người tạo"
         user_id: "Người tạo"
-        created_at: "Thời điểm tạo"
-        updated_at: "Thời điểm cập nhật"
+        created_at: "Tạo lúc"
+        updated_at: "Cập nhật lúc"
       user:
         id: "Mã người dùng"
         email_address: "Địa chỉ email"
